@@ -111,60 +111,6 @@ left_motors.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
 right_motors.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
 intake.set_brake_mode(pros::E_MOTOR_BRAKE_BRAKE);
 ladyBrownMotors.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
-    while (true) {
-      pros::lcd::print(0, "X: %f", chassis.getPose().x);
-      pros::lcd::print(1, "Y: %f", chassis.getPose().y);
-      pros::lcd::print(2, "Theta: %f", chassis.getPose().theta);
-      switch(current_auton_selection){
-        case 0:
-        pros::lcd::print(5,  "red ring side 5 ring");
-          break;
-        case 1:
-        pros::lcd::print(5,  "blue ring side 5 ring");
-          break;
-        case 2:
-        pros::lcd::print(5,  "red goal side no mogo rush");
-          break;
-        case 3:
-        pros::lcd::print(5,  "blue goal side no mogo rush");
-          break;
-        case 4:
-        pros::lcd::print(5,  "red ring side 6 ring");
-          break;
-        case 5:
-        pros::lcd::print(5,  "blue ring side 6 ring");
-          break;
-        case 6:
-        pros::lcd::print(5,  "red ring side ring rush");
-          break;
-        case 7:
-        pros::lcd::print(5,  "blue ring side ring rush");
-          break;
-        case 8:
-        pros::lcd::print(5,  "red ring side 4 ring");
-          break;
-        case 9:
-        pros::lcd::print(5,  "blue ring side 4 ring");
-          break;
-        case 10:
-        pros::lcd::print(5,  "red ring side solo AWP");
-          break;
-        case 11:
-        pros::lcd::print(5,  "skills");
-          break;
-        case 12:
-        pros::lcd::print(5,  "turn PID tuning");
-          break;
-        case 13:
-        pros::lcd::print(5,  "drive PID tuning");
-          break;
-        case 14:
-        pros::lcd::print(5,  "auton intake tester");
-          break;
-      }
-      pros::screen::touch_callback(incrementor, pros::E_TOUCH_PRESSED);
-      pros::Task::delay(5);
-    }
 }
 
 
@@ -173,7 +119,62 @@ ladyBrownMotors.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
  * the VEX Competition Switch, following either autonomous or opcontrol. When
  * the robot is enabled, this task will exit.
  */
-void disabled() {}
+void disabled() {
+    while (true) {
+        pros::lcd::print(0, "X: %f", chassis.getPose().x);
+        pros::lcd::print(1, "Y: %f", chassis.getPose().y);
+        pros::lcd::print(2, "Theta: %f", chassis.getPose().theta);
+        switch(current_auton_selection){
+          case 0:
+          pros::lcd::print(5,  "red ring side 5 ring");
+            break;
+          case 1:
+          pros::lcd::print(5,  "blue ring side 5 ring");
+            break;
+          case 2:
+          pros::lcd::print(5,  "red goal side no mogo rush");
+            break;
+          case 3:
+          pros::lcd::print(5,  "blue goal side no mogo rush");
+            break;
+          case 4:
+          pros::lcd::print(5,  "red ring side 6 ring");
+            break;
+          case 5:
+          pros::lcd::print(5,  "blue ring side 6 ring");
+            break;
+          case 6:
+          pros::lcd::print(5,  "red ring side ring rush");
+            break;
+          case 7:
+          pros::lcd::print(5,  "blue ring side ring rush");
+            break;
+          case 8:
+          pros::lcd::print(5,  "red ring side 4 ring");
+            break;
+          case 9:
+          pros::lcd::print(5,  "blue ring side 4 ring");
+            break;
+          case 10:
+          pros::lcd::print(5,  "red ring side solo AWP");
+            break;
+          case 11:
+          pros::lcd::print(5,  "skills");
+            break;
+          case 12:
+          pros::lcd::print(5,  "turn PID tuning");
+            break;
+          case 13:
+          pros::lcd::print(5,  "drive PID tuning");
+            break;
+          case 14:
+          pros::lcd::print(5,  "auton intake tester");
+            break;
+        }
+        pros::screen::touch_callback(incrementor, pros::E_TOUCH_PRESSED);
+        pros::Task::delay(5);
+      }
+}
 
 /**
  * Runs after initialize(), and before autonomous when connected to the Field
@@ -184,19 +185,62 @@ void disabled() {}
  * This task will exit when the robot is enabled and autonomous or opcontrol
  * starts.
  */
-void competition_initialize() {}
-
-/**
- * Runs the user autonomous code. This function will be started in its own task
- * with the default priority and stack size whenever the robot is enabled via
- * the Field Management System or the VEX Competition Switch in the autonomous
- * mode. Alternatively, this function may be called in initialize or opcontrol
- * for non-competition testing purposes.
- *
- * If the robot is disabled or communications is lost, the autonomous task
- * will be stopped. Re-enabling the robot will restart the task, not re-start it
- * from where it left off.
- */
+void competition_initialize() {
+  while (true) {
+    pros::lcd::print(0, "X: %f", chassis.getPose().x);
+    pros::lcd::print(1, "Y: %f", chassis.getPose().y);
+    pros::lcd::print(2, "Theta: %f", chassis.getPose().theta);
+    switch(current_auton_selection){
+      case 0:
+      pros::lcd::print(5,  "red ring side 5 ring");
+        break;
+      case 1:
+      pros::lcd::print(5,  "blue ring side 5 ring");
+        break;
+      case 2:
+      pros::lcd::print(5,  "red goal side no mogo rush");
+        break;
+      case 3:
+      pros::lcd::print(5,  "blue goal side no mogo rush");
+        break;
+      case 4:
+      pros::lcd::print(5,  "red ring side 6 ring");
+        break;
+      case 5:
+      pros::lcd::print(5,  "blue ring side 6 ring");
+        break;
+      case 6:
+      pros::lcd::print(5,  "red ring side ring rush");
+        break;
+      case 7:
+      pros::lcd::print(5,  "blue ring side ring rush");
+        break;
+      case 8:
+      pros::lcd::print(5,  "red ring side 4 ring");
+        break;
+      case 9:
+      pros::lcd::print(5,  "blue ring side 4 ring");
+        break;
+      case 10:
+      pros::lcd::print(5,  "red ring side solo AWP");
+        break;
+      case 11:
+      pros::lcd::print(5,  "skills");
+        break;
+      case 12:
+      pros::lcd::print(5,  "turn PID tuning");
+        break;
+      case 13:
+      pros::lcd::print(5,  "drive PID tuning");
+        break;
+      case 14:
+      pros::lcd::print(5,  "auton intake tester");
+        break;
+    }
+    pros::screen::touch_callback(incrementor, pros::E_TOUCH_PRESSED);
+    pros::Task::delay(5);
+  }
+}
 void autonomous() {}
 
 /**
