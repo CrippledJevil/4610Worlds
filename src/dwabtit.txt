@@ -1,0 +1,130 @@
+#include <Eigen/Dense> // For matrix operations
+#include <cmath>
+
+// State vector: [x, y, theta]
+Eigen::Vector3d X(0, 0, 0); // Initial state: x, y, theta
+Eigen::Matrix3d P = Eigen::Matrix3d::Identity(); // Initial covariance matrix
+
+// Process and measurement noise
+Eigen::Matrix3d Q = Eigen::Matrix3d::Identity() * 0.01; // Process noise
+Eigen::Matrix4d R = Eigen::Matrix4d::Identity() * 0.1;  // Measurement noise (4 sensors)
+
+// State transition matrix (F) and control input matrix (B)
+Eigen::Matrix3d F = Eigen::Matrix3d::Identity();
+Eigen::Matrix3d B = Eigen::Matrix3d::Identity();
+
+// Measurement matrix (H)
+Eigen::Matrix<double, 4, 3> H; // Maps state to sensor readings
+
+// Sensor offsets (relative to the robot's center)
+double frontOffsetX = 0.0, frontOffsetY = 100.0; // Example: Front sensor is 100mm forward
+double backOffsetX = 0.0, backOffsetY = -100.0; // Example: Back sensor is 100mm backward
+double leftOffsetX = -100.0, leftOffsetY = 0.0; // Example: Left sensor is 100mm to the left
+double rightOffsetX = 100.0, rightOffsetY = 0.0; // Example: Right sensor is 100mm to the right
+
+// Sensor readings
+double frontSensor = 0, backSensor = 0, leftSensor = 0, rightSensor = 0;
+double prevFront = 0, prevBack = 0, prevLeft = 0, prevRight = 0;
+
+// Threshold for detecting outliers
+const double threshold = 50; // Example: 50mm
+
+// Kalman filter update function
+void kalmanFilterUpdate(double deltaX, double deltaY, double deltaTheta) {
+    // Prediction step
+    Eigen::Vector3d U(deltaX, deltaY, deltaTheta); // Control input from wheel odometry
+    Eigen::Vector3d X_pred = F * X + B * U;
+    Eigen::Matrix3d P_pred = F * P * F.transpose() + Q;
+
+    // Get current sensor readings
+    double currentFront = frontSensor; // Replace with actual sensor API
+    double currentBack = backSensor;
+    double currentLeft = leftSensor;
+    double currentRight = rightSensor;
+
+    // Filter outliers
+    if (std::fabs(currentFront - prevFront) > threshold) currentFront = prevFront;
+    if (std::fabs(currentBack - prevBack) > threshold) currentBack = prevBack;
+    if (std::fabs(currentLeft - prevLeft) > threshold) currentLeft = prevLeft;
+    if (std::fabs(currentRight - prevRight) > threshold) currentRight = prevRight;
+
+    // Calculate deltas
+    double frontDelta = currentFront - prevFront;
+    double backDelta = currentBack - prevBack;
+    double leftDelta = currentLeft - prevLeft;
+    double rightDelta = currentRight - prevRight;
+
+    // Update previous readings
+    prevFront = currentFront;
+    prevBack = currentBack;
+    prevLeft = currentLeft;
+    prevRight = currentRight;
+
+    // Get current orientation (theta) in radians
+    double theta = X(2);
+
+    // Adjust sensor deltas for offsets
+    double adjustedFrontDeltaX = frontDelta - frontOffsetX * deltaTheta;
+    double adjustedFrontDeltaY = frontDelta - frontOffsetY * deltaTheta;
+
+    double adjustedBackDeltaX = backDelta - backOffsetX * deltaTheta;
+    double adjustedBackDeltaY = backDelta - backOffsetY * deltaTheta;
+
+    double adjustedLeftDeltaX = leftDelta - leftOffsetX * deltaTheta;
+    double adjustedLeftDeltaY = leftDelta - leftOffsetY * deltaTheta;
+
+    double adjustedRightDeltaX = rightDelta - rightOffsetX * deltaTheta;
+    double adjustedRightDeltaY = rightDelta - rightOffsetY * deltaTheta;
+
+    // Transform sensor deltas to global coordinates
+    double globalDeltaX = (adjustedFrontDeltaX - adjustedBackDeltaX) * cos(theta) -
+                          (adjustedRightDeltaY - adjustedLeftDeltaY) * sin(theta);
+    double globalDeltaY = (adjustedFrontDeltaX - adjustedBackDeltaX) * sin(theta) +
+                          (adjustedRightDeltaY - adjustedLeftDeltaY) * cos(theta);
+
+    // Measurement vector (Z)
+    Eigen::Vector4d Z;
+    Z << frontDelta, backDelta, leftDelta, rightDelta;
+
+    // Measurement matrix (H)
+    H << cos(theta), sin(theta), 0,
+         -cos(theta), -sin(theta), 0,
+         -sin(theta), cos(theta), 0,
+         sin(theta), -cos(theta), 0;
+
+    // Measurement residual
+    Eigen::Vector4d Y = Z - H * X_pred;
+
+    // Residual covariance
+    Eigen::Matrix4d S = H * P_pred * H.transpose() + R;
+
+    // Kalman gain
+    Eigen::Matrix<double, 3, 4> K = P_pred * H.transpose() * S.inverse();
+
+    // Update step
+    X = X_pred + K * Y;
+    P = (Eigen::Matrix3d::Identity() - K * H) * P_pred;
+}
+
+void opcontrol() {
+    // Initialize previous sensor readings
+    prevFront = frontSensor;
+    prevBack = backSensor;
+    prevLeft = leftSensor;
+    prevRight = rightSensor;
+
+    while (true) {
+        // Get wheel odometry deltas (replace with actual calculations)
+        double deltaX = 0; // Replace with wheel encoder delta X
+        double deltaY = 0; // Replace with wheel encoder delta Y
+        double deltaTheta = 0; // Replace with wheel encoder delta theta
+
+        // Update Kalman filter
+        kalmanFilterUpdate(deltaX, deltaY, deltaTheta);
+
+        // Update robot pose
+        chassis.setPose({X(0), X(1), X(2)});
+
+        pros::Task::delay(10); // Update every 10ms
+    }
+}
