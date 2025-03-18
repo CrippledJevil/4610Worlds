@@ -5,20 +5,28 @@
 
 // State vector: [x, y, theta]
 float X[3] = {0.0f, 0.0f, 0.0f}; // Initial state: x, y, theta
+//START TUNING HERE
+/*HOW TO TUNE
+diagnally in the matrix from top to bottom the values correspond to X, Y, Theta
+the values in the matrix are the certainty of the starting position of the robot
+the higher the value the more certain the robot is of its starting position
+the lower the value the less certain the robot is of its starting position
+If system is confident but diverging from truth increase the corresponding value
+If the system takes too long to adapt to sensor values decrease the corresponding value
+*/
+// Process and measurement noise
 float P[3][3] = { // Initial covariance matrix
     {1.0f, 0.0f, 0.0f},
     {0.0f, 1.0f, 0.0f},
     {0.0f, 0.0f, 1.0f}
 };
-//START TUNING HERE
-// Process and measurement noise
 /*HOW TO TUNE
 diagnally in the matrix from top to bottom the values correspond to X, Y, Theta
 the values in the matrix are the amount of noise that is expected to be present in the system
 the higher the value the more noise is expected to be present in the system
 the lower the value the less noise is expected to be present in the system
-If system is confident (smooth path) but diverging from truth increase the corresponding value
-If the system isn't confident (fluctuating) decrease the corresponding value
+If system is confident (smooth value) but diverging from truth increase the corresponding value
+If the system isn't confident (fluctuating value) decrease the corresponding value
 */
 float Q[3][3] = { // Process noise
     {0.01f, 0.0f, 0.0f},
@@ -250,6 +258,11 @@ prevFront = front;
 prevBack = back;
 prevLeft = left;
 prevRight = right;
+}
+void setInitialState(float x, float y, float theta) {
+    X[0] = x;
+    X[1] = y;
+    X[2] = theta;
 }
 // Kalman filter update function
 void kalmanFilterUpdate(float deltaX, float deltaY, float deltaTheta) {
