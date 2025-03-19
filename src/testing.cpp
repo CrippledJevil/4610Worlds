@@ -49,7 +49,14 @@ float R[4][4] = { // Measurement noise (4 sensors)
 };
 // Threshold for detecting outliers
 const float threshold = 50.0f;
-//END TUNING HERE
+/*HOW TO TUNE
+float H[4][3] = {
+    {1.0f, 0.0f, -frontOffsetY},
+    {1.0f, 0.0f, backOffsetY},
+    {0.0f, 1.0f, leftOffsetX},
+    {0.0f, 1.0f, -rightOffsetX}
+};
+*/
 // Measurement matrix (H)
 const float H[4][3] = {
     {1.0f, 0.0f, 0.0f}, // Front sensor measures x
@@ -57,11 +64,19 @@ const float H[4][3] = {
     {0.0f, 1.0f, 0.0f}, // Left sensor measures y
     {0.0f, 1.0f, 0.0f}  // Right sensor measures y
 };
+/* HOW TO TUNE
+const float H_T[3][4] = {
+    {1.0f, 1.0f, 0.0f, 0.0f},
+    {0.0f, 0.0f, 1.0f, 1.0f},
+    {-frontOffsetY, backOffsetY, leftOffsetX, -rightOffsetX}
+};
+*/
 const float H_T[3][4] = { // Precomputed transpose of H
     {1.0f, 1.0f, 0.0f, 0.0f},
     {0.0f, 0.0f, 1.0f, 1.0f},
     {0.0f, 0.0f, 0.0f, 0.0f}
 };
+//END TUNING HERE
 
 // Sensor readings
 float frontSensor = 0, backSensor = 0, leftSensor = 0, rightSensor = 0;
@@ -289,7 +304,6 @@ void kalmanFilterUpdate(float deltaX, float deltaY, float deltaTheta) {
             Y[i] -= H[i][j] * X_pred[j];
         }
     }
-
     // Kalman gain (K = P_pred * H^T * (H * P_pred * H^T + R)^-1)
     float S[4][4];
     float temp[4][3];
