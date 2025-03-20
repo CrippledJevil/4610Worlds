@@ -88,6 +88,6 @@ void update(){
     toWall2=d_2*cos(toRad(triangleAngle+90))+d2Offset;
     toWall3=d_3*cos(toRad(triangleAngle+180))+d3Offset;
     toWall4=d_4*cos(toRad(triangleAngle+270))+d4Offset;
-    X=toWall3*(cos(toRad(triangleAngle)))-toWall1*(cos(toRad(triangleAngle)))+toWall2*(sin(toRad(triangleAngle+90)))-toWall4*(sin(toRad(triangleAngle+90)));
-    Y=toWall3*(sin(toRad(triangleAngle)))-toWall1*(sin(toRad(triangleAngle)))+toWall2*(cos(toRad(triangleAngle+90)))-toWall4*(cos(toRad(triangleAngle+90)));
+    X=toWall3*(cos(toRad(triangleAngle)))-toWall1*(cos(toRad(triangleAngle)))+toWall2*(sin(toRad(triangleAngle)))-toWall4*(sin(toRad(triangleAngle)));
+    Y=toWall3*(sin(toRad(triangleAngle)))-toWall1*(sin(toRad(triangleAngle)))+toWall2*(cos(toRad(triangleAngle)))-toWall4*(cos(toRad(triangleAngle)));
 }
