@@ -23,14 +23,16 @@ void on_center_button() {
     pros::lcd::clear_line(2);
   }
 }
+rd::Selector autonSelector({
+  {"Red Ring Rush", redRingRush},
+  {"Blue Ring Rush", blueRingRush},
+  {"Red Mogo Rush", redMogoRush},
+  {"Blue Mogo Rush", blueMogoRush},
+});
+rd::Console console;
 int current_auton_selection = 4;
 bool auto_started = false;
-void incrementor() { 
-    current_auton_selection++; 
-    if (current_auton_selection == 15){
-        current_auton_selection = 0;
-    }
-}
+
 bool isMotorInstalled(pros::Motor& motor) {
   return motor.get_temperature() > 0; // Returns true if the motor reports a valid temperature
 }
@@ -51,60 +53,13 @@ void initialize() {
  * the robot is enabled, this task will exit.
  */
 void disabled() {
-    while (true) {
-        pros::lcd::print(0, "X: %f", chassis.getPose().x);
-        pros::lcd::print(1, "Y: %f", chassis.getPose().y);
-        pros::lcd::print(2, "Theta: %f", chassis.getPose().theta);
-        switch(current_auton_selection){
-          case 0:
-          pros::lcd::print(5,  "red ring side 5 ring");
-            break;
-          case 1:
-          pros::lcd::print(5,  "blue ring side 5 ring");
-            break;
-          case 2:
-          pros::lcd::print(5,  "red goal side no mogo rush");
-            break;
-          case 3:
-          pros::lcd::print(5,  "blue goal side no mogo rush");
-            break;
-          case 4:
-          pros::lcd::print(5,  "red ring side 6 ring");
-            break;
-          case 5:
-          pros::lcd::print(5,  "blue ring side 6 ring");
-            break;
-          case 6:
-          pros::lcd::print(5,  "red ring side ring rush");
-            break;
-          case 7:
-          pros::lcd::print(5,  "blue ring side ring rush");
-            break;
-          case 8:
-          pros::lcd::print(5,  "red ring side 4 ring");
-            break;
-          case 9:
-          pros::lcd::print(5,  "blue ring side 4 ring");
-            break;
-          case 10:
-          pros::lcd::print(5,  "red ring side solo AWP");
-            break;
-          case 11:
-          pros::lcd::print(5,  "skills");
-            break;
-          case 12:
-          pros::lcd::print(5,  "turn PID tuning");
-            break;
-          case 13:
-          pros::lcd::print(5,  "drive PID tuning");
-            break;
-          case 14:
-          pros::lcd::print(5,  "auton intake tester");
-            break;
-        }
-        pros::screen::touch_callback(incrementor, pros::E_TOUCH_PRESSED);
-        pros::Task::delay(5);
-      }
+ while(true){
+  console.clear();
+  console.printf("X: %f\n", chassis.getPose().x);
+  console.printf("Y: %f\n", chassis.getPose().y);
+  console.printf("Theta: %f\n", chassis.getPose().theta);
+  pros::Task::delay(1000);
+ }
 }
 
 /**
@@ -116,126 +71,81 @@ void disabled() {
  * This task will exit when the robot is enabled and autonomous or opcontrol
  * starts.
  */
+
+
 void competition_initialize() {
   while (true) {
     if(!isMotorInstalled(left_motor_front)){
-      pros::lcd::print(6, "Left front motor not installed");
+      controller.print(6, 0, "Left front motor not installed");
       while(!isMotorInstalled(left_motor_front)){
       controller.rumble("-");
       pros::Task::delay(3000);
       }
     }
     if(!isMotorInstalled(left_motor_mid)){
-      pros::lcd::print(6, "Left middle motor not installed");
+      controller.print(6, 0, "Left middle motor not installed");
       while(!isMotorInstalled(left_motor_mid)){
       controller.rumble("-");
       pros::Task::delay(3000);
       }
     }
     if(!isMotorInstalled(left_motor_back)){
-      pros::lcd::print(6, "Left back motor not installed");
+      controller.print(6, 0, "Left back motor not installed");
       while(!isMotorInstalled(left_motor_back)){
       controller.rumble("-");
       pros::Task::delay(3000);
       }
     }
     if(!isMotorInstalled(right_motor_front)){
-      pros::lcd::print(6, "Right front motor not installed");
+      controller.print(6, 0, "Right front motor not installed");
       while(!isMotorInstalled(right_motor_front)){
       controller.rumble("-");
       pros::Task::delay(3000);
       }
     }
     if(!isMotorInstalled(right_motor_mid)){
-      pros::lcd::print(6, "Right middle motor not installed");
+      controller.print(6, 0, "Right middle motor not installed");
       while(!isMotorInstalled(right_motor_mid)){
       controller.rumble("-");
       pros::Task::delay(3000);
       }
     }
     if(!isMotorInstalled(right_motor_back)){
-      pros::lcd::print(6, "Right back motor not installed");
+      controller.print(6, 0,"Right back motor not installed");
       while(!isMotorInstalled(right_motor_back)){
       controller.rumble("-");
       pros::Task::delay(3000);
       }
     }
     if(!isMotorInstalled(intake)){
-      pros::lcd::print(6, "Intake motor not installed");
+      controller.print(6, 0,"Intake motor not installed");
       while(!isMotorInstalled(intake)){
       controller.rumble("-");
       pros::Task::delay(3000);
       }
     }
     if(!isMotorInstalled(ladyBrownMotor)){
-      pros::lcd::print(6, "Lady brown motor 1 not installed");
+      controller.print(6, 0,"Lady brown motor 1 not installed");
       while(!isMotorInstalled(ladyBrownMotor)){
       controller.rumble("-");
       pros::Task::delay(3000);
       }
     }
     if(!isMotorInstalled(ladyBrownMotorTwo)){
-      pros::lcd::print(6, "LadyBrownMotorTwo not installed");
+      controller.print(6, 0, "LadyBrownMotorTwo not installed");
       while(!isMotorInstalled(ladyBrownMotorTwo)){
       controller.rumble("-");
       pros::Task::delay(3000);
       }
     }
-    pros::lcd::print(0, "X: %f", chassis.getPose().x);
-    pros::lcd::print(1, "Y: %f", chassis.getPose().y);
-    pros::lcd::print(2, "Theta: %f", chassis.getPose().theta);
-    switch(current_auton_selection){
-      case 0:
-      pros::lcd::print(5,  "red ring side 5 ring");
-        break;
-      case 1:
-      pros::lcd::print(5,  "blue ring side 5 ring");
-        break;
-      case 2:
-      pros::lcd::print(5,  "red goal side no mogo rush");
-        break;
-      case 3:
-      pros::lcd::print(5,  "blue goal side no mogo rush");
-        break;
-      case 4:
-      pros::lcd::print(5,  "red ring side 6 ring");
-        break;
-      case 5:
-      pros::lcd::print(5,  "blue ring side 6 ring");
-        break;
-      case 6:
-      pros::lcd::print(5,  "red ring side ring rush");
-        break;
-      case 7:
-      pros::lcd::print(5,  "blue ring side ring rush");
-        break;
-      case 8:
-      pros::lcd::print(5,  "red ring side 4 ring");
-        break;
-      case 9:
-      pros::lcd::print(5,  "blue ring side 4 ring");
-        break;
-      case 10:
-      pros::lcd::print(5,  "red ring side solo AWP");
-        break;
-      case 11:
-      pros::lcd::print(5,  "skills");
-        break;
-      case 12:
-      pros::lcd::print(5,  "turn PID tuning");
-        break;
-      case 13:
-      pros::lcd::print(5,  "drive PID tuning");
-        break;
-      case 14:
-      pros::lcd::print(5,  "auton intake tester");
-        break;
-    }
-    pros::screen::touch_callback(incrementor, pros::E_TOUCH_PRESSED);
-    pros::Task::delay(5);
+    console.clear();
+    console.printf("X: %f\n", chassis.getPose().x);
+    console.printf("Y: %f\n", chassis.getPose().y);
+    console.printf("Theta: %f\n", chassis.getPose().theta);
+    pros::Task::delay(1000);
   }
 }
-void autonomous() {}
+void autonomous() {	autonSelector.run_auton();}
 
 /**
  * Runs the operator control code. This function will be started in its own task
@@ -420,8 +330,9 @@ void rotationUnwrapper(){
   }
 }
 void ladyBrownSpinner(){
-  float ladyBrownkP = 0.67f;
-  float ladyBrownkD = 1.25f;
+  //TUNE THESE TOO
+  const float ladyBrownkP = 0.67f;
+  const float ladyBrownkD = 1.25f;
   float P=0.0f;
   float D = 0.0f;
   float prevError = 0.0f;
@@ -509,6 +420,7 @@ void opcontrol() {
   autonIntakeStopper=false;
   if (current_auton_selection==4) Team=true;
   // pros::Task doinker(doinkerCode); 
+  // pros::Task doinker(doinkerRightCode); 
   pros::Task drivetrain(driveCode);
   // pros::Task lady(ladyBrown);
   pros::Task mogoCodeThread(mogoCode); 
@@ -520,6 +432,10 @@ void opcontrol() {
                         ", " + std::to_string((right_motors.get_temperature(0)+right_motors.get_temperature(1)+right_motors.get_temperature(2))/3));
     controller.set_text(1, 0, "Time: " + std::to_string((int)timeLeftInMatch/60) + ":" + std::to_string((int)fmod(timeLeftInMatch,60)));
     controller.set_text(2, 0, "Battery: " + std::to_string(pros::c::battery_get_capacity()) + "%");
+    console.clear();
+    console.printf("X: %f\n", chassis.getPose().x);
+    console.printf("Y: %f\n", chassis.getPose().y);
+    console.printf("Theta: %f\n", chassis.getPose().theta);
     pros::Task::delay(200);
   }
 }

@@ -1,7 +1,7 @@
-void redRush(){
+void redRingRush(){
 
 }
-void blueRush(){
+void blueRingRush(){
 
 }
 void redMogoRush(){

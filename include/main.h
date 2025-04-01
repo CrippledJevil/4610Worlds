@@ -35,6 +35,8 @@
 #define PROS_USE_LITERALS
 
 #include "robot-config.h"
+#include "robodash/api.h"
+#include "autons.h"
 /**
  * You should add more #includes here
  */
