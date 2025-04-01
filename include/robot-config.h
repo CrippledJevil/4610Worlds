@@ -7,8 +7,16 @@
 
 extern pros::Controller controller;
 extern pros::MotorGroup left_motors;
+extern pros::Motor left_motor_front;
+extern pros::Motor left_motor_mid;
+extern pros::Motor left_motor_back;
+extern pros::Motor right_motor_front;
+extern pros::Motor right_motor_mid;
+extern pros::Motor right_motor_back;
 extern pros::MotorGroup right_motors;
 extern pros::MotorGroup ladyBrownMotors;
+extern pros::Motor ladyBrownMotor;
+extern pros::Motor ladyBrownMotorTwo;
 extern pros::Motor intake;
 extern pros::Rotation ladyBrownRotation;
 extern pros::adi::DigitalOut mogo;

@@ -31,14 +31,17 @@ void incrementor() {
         current_auton_selection = 0;
     }
 }
+bool isMotorInstalled(pros::Motor& motor) {
+  return motor.get_temperature() > 0; // Returns true if the motor reports a valid temperature
+}
 void initialize() {
   pros::lcd::initialize(); 
   chassis.calibrate();     
   colorSensor.set_led_pwm(100);
-left_motors.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
-right_motors.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
-intake.set_brake_mode(pros::E_MOTOR_BRAKE_BRAKE);
-ladyBrownMotors.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
+  left_motors.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
+  right_motors.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
+  intake.set_brake_mode(pros::E_MOTOR_BRAKE_BRAKE);
+  ladyBrownMotors.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
 }
 
 
@@ -115,6 +118,69 @@ void disabled() {
  */
 void competition_initialize() {
   while (true) {
+    if(!isMotorInstalled(left_motor_front)){
+      pros::lcd::print(6, "Left front motor not installed");
+      while(!isMotorInstalled(left_motor_front)){
+      controller.rumble("-");
+      pros::Task::delay(3000);
+      }
+    }
+    if(!isMotorInstalled(left_motor_mid)){
+      pros::lcd::print(6, "Left middle motor not installed");
+      while(!isMotorInstalled(left_motor_mid)){
+      controller.rumble("-");
+      pros::Task::delay(3000);
+      }
+    }
+    if(!isMotorInstalled(left_motor_back)){
+      pros::lcd::print(6, "Left back motor not installed");
+      while(!isMotorInstalled(left_motor_back)){
+      controller.rumble("-");
+      pros::Task::delay(3000);
+      }
+    }
+    if(!isMotorInstalled(right_motor_front)){
+      pros::lcd::print(6, "Right front motor not installed");
+      while(!isMotorInstalled(right_motor_front)){
+      controller.rumble("-");
+      pros::Task::delay(3000);
+      }
+    }
+    if(!isMotorInstalled(right_motor_mid)){
+      pros::lcd::print(6, "Right middle motor not installed");
+      while(!isMotorInstalled(right_motor_mid)){
+      controller.rumble("-");
+      pros::Task::delay(3000);
+      }
+    }
+    if(!isMotorInstalled(right_motor_back)){
+      pros::lcd::print(6, "Right back motor not installed");
+      while(!isMotorInstalled(right_motor_back)){
+      controller.rumble("-");
+      pros::Task::delay(3000);
+      }
+    }
+    if(!isMotorInstalled(intake)){
+      pros::lcd::print(6, "Intake motor not installed");
+      while(!isMotorInstalled(intake)){
+      controller.rumble("-");
+      pros::Task::delay(3000);
+      }
+    }
+    if(!isMotorInstalled(ladyBrownMotor)){
+      pros::lcd::print(6, "Lady brown motor 1 not installed");
+      while(!isMotorInstalled(ladyBrownMotor)){
+      controller.rumble("-");
+      pros::Task::delay(3000);
+      }
+    }
+    if(!isMotorInstalled(ladyBrownMotorTwo)){
+      pros::lcd::print(6, "LadyBrownMotorTwo not installed");
+      while(!isMotorInstalled(ladyBrownMotorTwo)){
+      controller.rumble("-");
+      pros::Task::delay(3000);
+      }
+    }
     pros::lcd::print(0, "X: %f", chassis.getPose().x);
     pros::lcd::print(1, "Y: %f", chassis.getPose().y);
     pros::lcd::print(2, "Theta: %f", chassis.getPose().theta);
@@ -206,6 +272,7 @@ void intakePID() {
   double P = 0, I = 0, D = 0, prevError = 0;
   std::uint32_t timeElapsed = 0;
   intake.set_zero_position(intake.get_position());
+  //TUNE ALL OF THESE
   const double kP = 0.7724f, kI = 0.06748f, kD = 0.3374f, precision = 0.9925f, target = 30.25f;
   const double I_max = 3 / kI;
   const int timeout = 300;
@@ -249,24 +316,24 @@ void intakeCode() {
     pros::Task::delay(5);
     if ((controller.get_digital(DIGITAL_R1) || autonIntake == 1)) {
       if (intakeNotSpinning) {
-        intakeSpeed = -12;
+        intakeSpeed = -127;
         pros::Task::delay(100);
         intakeNotSpinning = false;
         continue;
       }
-      if ((Team) ? (colorSensor.get_hue() > 80 &&
-                    distanceSensor.get() < 5/*TUNE THIS VALUE 5MM IS NOT ENOUGH*/)
-                 : (colorSensor.get_hue() < 30 &&
-                    distanceSensor.get() < 5/*THIS TOO*/)) {
-        intakePID();
-        continue;
-      }
-      if (distanceSensor.get() < 5/*DONT FORGET THIS ONE*/ && autonIntakeStopper) {
-        intakeSpeed = 0;
-        while (autonIntakeStopper) pros::Task::delay(5);
-        continue;
-      }
-      intakeSpeed = intakeSpeed;
+      // if ((Team) ? (colorSensor.get_hue() > 80 &&
+      //               distanceSensor.get() < 5/*TUNE THIS VALUE 5MM IS NOT ENOUGH*/)
+      //            : (colorSensor.get_hue() < 30 &&
+      //               distanceSensor.get() < 5/*THIS TOO*/)) {
+      //   intakePID();
+      //   continue;
+      // }
+      // if (distanceSensor.get() < 5/*DONT FORGET THIS ONE*/ && autonIntakeStopper) {
+      //   intakeSpeed = 0;
+      //   while (autonIntakeStopper) pros::Task::delay(5);
+      //   continue;
+      // }
+      intakeSpeed = intakingSpeed;
       continue;
     }
     if (controller.get_digital(DIGITAL_R2) || autonIntake == 2) {
@@ -330,8 +397,8 @@ void driveCode() {
     axis3Value = controller.get_analog(pros::E_CONTROLLER_ANALOG_RIGHT_X);
     turn = std::fabs(axis1Value) < 1 ? 0 : (axis1Value * 0.65);
     throttle = std::fabs(axis3Value) < 2 ? 0 : (axis3Value);
-    left_motors.move((throttle + turn) * 1.27);
-    right_motors.move((throttle - turn) * 1.27);
+    left_motors.move((throttle + turn));
+    right_motors.move(-(throttle - turn));
     pros::Task::delay(5);
   }
 }
@@ -441,9 +508,9 @@ void opcontrol() {
   autonIntake=0;
   autonIntakeStopper=false;
   if (current_auton_selection==4) Team=true;
-  pros::Task doinker(doinkerCode); 
+  // pros::Task doinker(doinkerCode); 
   pros::Task drivetrain(driveCode);
-  pros::Task lady(ladyBrown);
+  // pros::Task lady(ladyBrown);
   pros::Task mogoCodeThread(mogoCode); 
   pros::Task colorSortSwapper(colorSortingSwap); 
   while (true) {
