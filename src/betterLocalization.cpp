@@ -36,7 +36,6 @@ Vec2d prevPose = Vec2d(0.0, 0.0);
 Vec2d drivePose = Vec2d(0.0, 0.0);
 float prevLeftPos = 0.0f;
 float prevRightPos = 0.0f;
-
 class Line{
     public:
         float slope;
@@ -77,10 +76,6 @@ class Line{
             return Line(slope, newIntercept);
         }
 };
-
-float findTrueDist(float dist, float x_offset, float y_offset, float imuHeading){
-    return dist+y_offset+(tan((imuHeading*M_PI)/180)*x_offset);
-}
 
 float getLeftDistance() {
     // Wheel diameter in inches (example: 4 inches)
