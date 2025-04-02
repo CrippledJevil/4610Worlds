@@ -3,39 +3,24 @@
 #include "pros/misc.h"
 #include "pros/motors.h"
 #include "pros/rtos.hpp"
-#include "pros/screen.h"
-#include "pros/screen.hpp"
 #include "lemlibPIDs.h"
 #include <cstdint>
 
-/**
- * A callback function for LLEMU's center button.
- *
- * When this callback is fired, it will toggle line 2 of the LCD text between
- * "I was pressed!" and nothing.
- */
-void on_center_button() {
-  static bool pressed = false;
-  pressed = !pressed;
-  if (pressed) {
-    pros::lcd::set_text(2, "I was pressed!");
-  } else {
-    pros::lcd::clear_line(2);
-  }
-}
 rd::Selector autonSelector({
   {"Red Ring Rush", redRingRush},
   {"Blue Ring Rush", blueRingRush},
   {"Red Mogo Rush", redMogoRush},
   {"Blue Mogo Rush", blueMogoRush},
 });
+
 rd::Console console;
-int current_auton_selection = 4;
+int current_auton_selection = 3;
 bool auto_started = false;
 
 bool isMotorInstalled(pros::Motor& motor) {
   return motor.get_temperature() > 0; // Returns true if the motor reports a valid temperature
 }
+
 void initialize() {
   pros::lcd::initialize(); 
   chassis.calibrate();     
@@ -45,8 +30,6 @@ void initialize() {
   intake.set_brake_mode(pros::E_MOTOR_BRAKE_BRAKE);
   ladyBrownMotors.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
 }
-
-
 /**
  * Runs while the robot is in the disabled state of Field Management System or
  * the VEX Competition Switch, following either autonomous or opcontrol. When
@@ -61,7 +44,6 @@ void disabled() {
   pros::Task::delay(1000);
  }
 }
-
 /**
  * Runs after initialize(), and before autonomous when connected to the Field
  * Management System or the VEX Competition Switch. This is intended for
@@ -71,9 +53,10 @@ void disabled() {
  * This task will exit when the robot is enabled and autonomous or opcontrol
  * starts.
  */
-
-
 void competition_initialize() {
+  for(int i = 0; i < current_auton_selection; i++){
+    autonSelector.next_auton();
+  }
   while (true) {
     if(!isMotorInstalled(left_motor_front)){
       controller.print(6, 0, "Left front motor not installed");
@@ -145,8 +128,10 @@ void competition_initialize() {
     pros::Task::delay(1000);
   }
 }
-void autonomous() {	autonSelector.run_auton();}
-
+void autonomous() {	
+  auto_started = true;
+  autonSelector.run_auton();
+}
 /**
  * Runs the operator control code. This function will be started in its own task
  * with the default priority and stack size whenever the robot is enabled via
@@ -378,29 +363,29 @@ void ladyBrown(){
 }
 float timeLeftInMatch = 0;
 void rumbleController(){
-    while(timeLeftInMatch>31) pros::Task::delay(250);
-    controller.rumble("--");
-    while(timeLeftInMatch>11) pros::Task::delay(250);
-    controller.rumble(".");
-    while(timeLeftInMatch>10) pros::Task::delay(250);
-    controller.rumble(".");
-    while(timeLeftInMatch>9) pros::Task::delay(250);
-    controller.rumble(".");
-    while(timeLeftInMatch>8) pros::Task::delay(250);
-    controller.rumble(".");
-    while(timeLeftInMatch>7) pros::Task::delay(250);
-    controller.rumble(".");
-    while(timeLeftInMatch>6) pros::Task::delay(250);
-    controller.rumble("-");
-    while(timeLeftInMatch>5) pros::Task::delay(250);
-    controller.rumble("-");
-    while(timeLeftInMatch>4) pros::Task::delay(250);
-    controller.rumble("-");
-    while(timeLeftInMatch>3) pros::Task::delay(250);
-    controller.rumble("-");
-    while(timeLeftInMatch>2) pros::Task::delay(250);
-    controller.rumble("-");
-  }
+  while(timeLeftInMatch>31) pros::Task::delay(250);
+  controller.rumble("--");
+  while(timeLeftInMatch>11) pros::Task::delay(250);
+  controller.rumble(".");
+  while(timeLeftInMatch>10) pros::Task::delay(250);
+  controller.rumble(".");
+  while(timeLeftInMatch>9) pros::Task::delay(250);
+  controller.rumble(".");
+  while(timeLeftInMatch>8) pros::Task::delay(250);
+  controller.rumble(".");
+  while(timeLeftInMatch>7) pros::Task::delay(250);
+  controller.rumble(".");
+  while(timeLeftInMatch>6) pros::Task::delay(250);
+  controller.rumble("-");
+  while(timeLeftInMatch>5) pros::Task::delay(250);
+  controller.rumble("-");
+  while(timeLeftInMatch>4) pros::Task::delay(250);
+  controller.rumble("-");
+  while(timeLeftInMatch>3) pros::Task::delay(250);
+  controller.rumble("-");
+  while(timeLeftInMatch>2) pros::Task::delay(250);
+  controller.rumble("-");
+}
 void matchTimer(){
   std::uint32_t startTime = pros::millis();
     std::uint32_t currentTime = startTime;

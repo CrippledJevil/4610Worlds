@@ -1,6 +1,6 @@
 #include "robot-config.h"
 #include "lemlib/api.hpp" // IWYU pragma: keep
-lemlib::Drivetrain drivetrain(&left_motors, &right_motors, 10+(29/32), lemlib::Omniwheel::NEW_275, 600, 2);
+lemlib::Drivetrain drivetrain(&left_motors, &right_motors, 10.0f+(29.0f/32.0f), lemlib::Omniwheel::NEW_275, 600, 2);
 lemlib::OdomSensors sensors(nullptr, nullptr, nullptr, nullptr, &imu);
 lemlib::ControllerSettings lateral_controller(
 10,  // proportional gain (kP)
