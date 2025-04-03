@@ -58,8 +58,8 @@ class Line{
             try {
                 float a = (other.intercept - intercept) / (other.slope - slope);
                 return Vec2d(
-                    a,
-                    slope * a + intercept
+                    round(a*100)/100,
+                    round((slope * a + intercept)*100)/100
                 );
             } catch (const std::exception& e) {
                 throw std::invalid_argument("Lines are parallel and do not intersect.");
