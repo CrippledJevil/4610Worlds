@@ -18,12 +18,12 @@ pros::Motor intake(-5, pros::MotorGearset::blue); // intake motor on port 7
 pros::Motor ladyBrownMotor(-1, pros::MotorGearset::green); 
 pros::Motor ladyBrownMotorTwo(17, pros::MotorGearset::green);     
 pros::MotorGroup ladyBrownMotors({-1, 17}, pros::MotorGearset::green);
-pros::Rotation ladyBrownRotation(16);
+pros::Rotation ladyBrownRotation(4);
 pros::adi::DigitalOut mogo('B', false);
 pros::adi::DigitalOut doink('D', false);
 pros::adi::DigitalOut pistake('C', true);
 pros::adi::DigitalOut doinkRight('G', false);
-pros::Optical colorSensor(10);
-pros::Distance distanceSensor(7);
+pros::Optical colorSensor(8);
+pros::Distance distanceSensor(9);
 pros::Distance mogoSensor(19);
 pros::Imu imu(3);

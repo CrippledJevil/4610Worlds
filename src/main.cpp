@@ -14,7 +14,7 @@ rd::Selector autonSelector({
 });
 
 rd::Console console;
-int current_auton_selection = 3;
+int vivJustUseAFuckingCompSwitch = 3;
 bool auto_started = false;
 
 bool isMotorInstalled(pros::Motor& motor) {
@@ -22,7 +22,6 @@ bool isMotorInstalled(pros::Motor& motor) {
 }
 
 void initialize() {
-  pros::lcd::initialize(); 
   chassis.calibrate();     
   colorSensor.set_led_pwm(100);
   left_motors.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
@@ -41,6 +40,8 @@ void disabled() {
   console.printf("X: %f\n", chassis.getPose().x);
   console.printf("Y: %f\n", chassis.getPose().y);
   console.printf("Theta: %f\n", chassis.getPose().theta);
+  console.printf("Color Sensor: %f\n", colorSensor.get_hue());
+  console.printf("Distance Sensor: %d\n", distanceSensor.get());
   pros::Task::delay(1000);
  }
 }
@@ -54,7 +55,7 @@ void disabled() {
  * starts.
  */
 void competition_initialize() {
-  for(int i = 0; i < current_auton_selection; i++){
+  for(int i = 0; i < vivJustUseAFuckingCompSwitch+1; i++){
     autonSelector.next_auton();
   }
   while (true) {
@@ -125,6 +126,8 @@ void competition_initialize() {
     console.printf("X: %f\n", chassis.getPose().x);
     console.printf("Y: %f\n", chassis.getPose().y);
     console.printf("Theta: %f\n", chassis.getPose().theta);
+    console.printf("Color Sensor: %f\n", colorSensor.get_hue());
+    console.printf("Distance Sensor: %d\n", distanceSensor.get());
     pros::Task::delay(1000);
   }
 }
@@ -146,13 +149,14 @@ void autonomous() {
  * task, not resume it from where it left off.
  */
 bool Team = true;
-float intakeSpeed = 0;
+int intakeSpeed = 0;
 int intakingSpeed = 106;
 int outtakeSpeed = -127;
 bool intakeNotSpinning = false;
 bool autonIntakeStopper = false;
 int autonIntake = 0;
 int ladyState = 0;
+int timeElapsed = 1;
 void autonIntakeStopperSetter(bool a) { autonIntakeStopper = a; }
 void autonSetter(int a) { autonIntake = a; }
 void intakeSetter(int a) { intakingSpeed = a; }
@@ -164,30 +168,27 @@ void intakeSpinner() {
   }
 }
 void intakePID() {
-  double P = 0, I = 0, D = 0, prevError = 0;
-  std::uint32_t timeElapsed = 0;
-  intake.set_zero_position(intake.get_position());
-  //TUNE ALL OF THESE
-  const double kP = 0.7724f, kI = 0.06748f, kD = 0.3374f, precision = 0.9925f, target = 30.25f;
-  const double I_max = 3 / kI;
-  const int timeout = 300;
+  float P = 0, I = 0, D = 0, prevError = 0;
+  float intakePos=round(intake.get_position()*10)/10;
+  const float kP = 0.375f, kI = 0.4f, kD = 0.05f, precision = 2.0f, target = 100.0f;
+  const float I_max = 5 / kI;
+  const int timeout = 3000;
   while (true) {
-    P = target - (-1 * intake.get_position());
+    P = (target+intakePos) - round(intake.get_position()*10)/10;
     D = P - prevError;
     I += P;
-    if (I > I_max)
-      I = I_max;
-    if (I < -I_max)
-      I = -I_max;
+    if (I > I_max) I = I_max;
+    if (I < -I_max) I = -I_max;
     intakeSpeed = P * kP + D * kD + I * kI;
-    if (std::fabs(P) < precision || timeElapsed >= timeout) {
-      intakeSpeed = -127;
-      pros::Task::delay(200);
-      return;
-    }
+    if ((std::fabs((target+intakePos) - round(intake.get_position()*10)/10) < precision)||timeElapsed>timeout)break;
     prevError = P;
-    pros::Task::delay_until(&timeElapsed, pros::millis() + 5);
+    timeElapsed+=5;
+    pros::Task::delay(5);
   }
+  timeElapsed=1;
+  intakeSpeed = -127;
+  pros::Task::delay(200);
+  return;
 }
 void intakeIsSpinning() {
   double lastIntakePos;
@@ -216,18 +217,18 @@ void intakeCode() {
         intakeNotSpinning = false;
         continue;
       }
-      // if ((Team) ? (colorSensor.get_hue() > 80 &&
-      //               distanceSensor.get() < 5/*TUNE THIS VALUE 5MM IS NOT ENOUGH*/)
-      //            : (colorSensor.get_hue() < 30 &&
-      //               distanceSensor.get() < 5/*THIS TOO*/)) {
-      //   intakePID();
-      //   continue;
-      // }
-      // if (distanceSensor.get() < 5/*DONT FORGET THIS ONE*/ && autonIntakeStopper) {
-      //   intakeSpeed = 0;
-      //   while (autonIntakeStopper) pros::Task::delay(5);
-      //   continue;
-      // }
+      if ((Team) ? (colorSensor.get_hue() > 70 &&
+                    distanceSensor.get() < 10)
+                 : (colorSensor.get_hue() < 40 &&
+                    distanceSensor.get() < 10)) {
+        intakePID();
+        continue;
+      }
+      if (distanceSensor.get() < 5 && autonIntakeStopper) {
+        intakeSpeed = 0;
+        while (autonIntakeStopper) pros::Task::delay(5);
+        continue;
+      }
       intakeSpeed = intakingSpeed;
       continue;
     }
@@ -267,12 +268,12 @@ void mogoCode(){
       }
       else if(controller.get_digital(DIGITAL_Y)){
         mogo.set_value(false);
-        while (mogoSensor.get()<50){ 
+        while (mogoSensor.get()<45){ 
           if(controller.get_digital(DIGITAL_X))break;
           pros::Task::delay(5);
         }
       }
-      else if(mogoSensor.get()<16)mogo.set_value(true);
+      else if(mogoSensor.get()<45)mogo.set_value(true);
       pros::Task::delay(5);
     }
   }
@@ -292,12 +293,12 @@ void driveCode() {
     axis3Value = controller.get_analog(pros::E_CONTROLLER_ANALOG_RIGHT_X);
     turn = std::fabs(axis1Value) < 1 ? 0 : (axis1Value * 0.65);
     throttle = std::fabs(axis3Value) < 2 ? 0 : (axis3Value);
-    left_motors.move((throttle + turn));
-    right_motors.move(-(throttle - turn));
+    left_motors.move((throttle + turn)*1.27f);
+    right_motors.move((throttle - turn)*-1.27f);
     pros::Task::delay(5);
   }
 }
-const int ladyStates[4] = {-2, -77, -775, -250};
+const int ladyStates[4] = {2, 84, 450, 250};
 float ladyBrownPos=0;
 void rotationUnwrapper(){
   float deltaLadyBrownPos=0;
@@ -321,10 +322,12 @@ void ladyBrownSpinner(){
   float P=0.0f;
   float D = 0.0f;
   float prevError = 0.0f;
+  float ladySpeed;
   while(true){
     P=(ladyStates[ladyState]-ladyBrownPos);
     D=P-prevError;
     prevError=P;
+    ladySpeed=P*ladyBrownkP+D*ladyBrownkD;
     ladyBrownMotors.move((P*ladyBrownkP)+(D*ladyBrownkD)*1.27f);
     pros::Task::delay(5);
   }
@@ -390,7 +393,7 @@ void matchTimer(){
   std::uint32_t startTime = pros::millis();
     std::uint32_t currentTime = startTime;
   int defaultTime = 105000;
-  if(current_auton_selection==11)defaultTime=60000;
+  if(vivJustUseAFuckingCompSwitch==11)defaultTime=60000;
   while(true){
     timeLeftInMatch = defaultTime-(currentTime - startTime)/1000.0f;
     pros::Task::delay_until(&currentTime, pros::millis() + 250);
@@ -398,29 +401,36 @@ void matchTimer(){
 }
 void opcontrol() {
   if(!auto_started)pros::Task intakeControl(intakeCode); 
-  pros::Task timerThread(matchTimer);
-  intakingSpeed = 10;
-  outtakeSpeed = -12;
+  intakingSpeed = 106;
+  outtakeSpeed = -127;
   autonIntake=0;
   autonIntakeStopper=false;
-  if (current_auton_selection==4) Team=true;
+  if (vivJustUseAFuckingCompSwitch==4) Team=true;
   // pros::Task doinker(doinkerCode); 
   // pros::Task doinker(doinkerRightCode); 
-  pros::Task drivetrain(driveCode);
-  // pros::Task lady(ladyBrown);
+  // pros::Task drivetrain(driveCode);
+  pros::Task lady(ladyBrown);
   pros::Task mogoCodeThread(mogoCode); 
   pros::Task colorSortSwapper(colorSortingSwap); 
+  // pros::Distance distanceSensor(9);
+  float avgLeftMotorTemp = 0;
+  float avgRightMotorTemp = 0;
   while (true) {
-    controller.clear();
-    controller.set_text(0, 0, "Temps: " + std::to_string(intake.get_temperature()) + 
-                        ", " + std::to_string((left_motors.get_temperature(0)+left_motors.get_temperature(1)+left_motors.get_temperature(2))/3) + 
-                        ", " + std::to_string((right_motors.get_temperature(0)+right_motors.get_temperature(1)+right_motors.get_temperature(2))/3));
-    controller.set_text(1, 0, "Time: " + std::to_string((int)timeLeftInMatch/60) + ":" + std::to_string((int)fmod(timeLeftInMatch,60)));
-    controller.set_text(2, 0, "Battery: " + std::to_string(pros::c::battery_get_capacity()) + "%");
     console.clear();
     console.printf("X: %f\n", chassis.getPose().x);
     console.printf("Y: %f\n", chassis.getPose().y);
     console.printf("Theta: %f\n", chassis.getPose().theta);
+    console.printf("Intake Speed: %d\n", intakeSpeed);
+    console.printf("Color Sensor: %f\n", colorSensor.get_hue());
+    console.printf("Distance Sensor: %d\n", distanceSensor.get());
+    console.printf("Temps: %.1f, %.1f, %.1f\n", 
+                    intake.get_temperature(), 
+                    avgLeftMotorTemp,
+                    avgRightMotorTemp);
+    console.printf("Time: %d:%02d\n", 
+                      (int)timeLeftInMatch / 60, 
+                      (int)fmod(timeLeftInMatch, 60));
+    console.printf("Battery: %d%%\n", pros::c::battery_get_capacity());
     pros::Task::delay(200);
   }
 }
